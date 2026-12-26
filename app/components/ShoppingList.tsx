@@ -2,15 +2,17 @@ import React from "react";
 import { FlatList } from 'react-native';
 import ShoppingListItem from "./ShoppingListItem";
 
-const ShoppingList = ({ items, removeFromList }: { items: string[]; removeFromList: (itemToDelete: string) => void }) =>
+export type ShoppingItem = { id: string; name: string };
+
+const ShoppingList = ({ items, removeFromList }: { items: ShoppingItem[]; removeFromList: (idToDelete: string) => void }) =>
   (
     <FlatList
       data={items}
-      renderItem={({item, index}) => 
+      keyExtractor={(item) => item.id}
+      renderItem={({item}) => 
         <ShoppingListItem 
-          item={item} 
-          keyId={`shopping-${index}`} 
-          removeFromList={removeFromList} 
+          item={item.name} 
+          removeFromList={() => removeFromList(item.id)} 
         />}
     />
   )

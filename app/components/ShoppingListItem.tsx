@@ -11,7 +11,7 @@ import { FontAwesome } from '@expo/vector-icons';
 // const ShoppingListItem: React.FC<ShoppingListItemProps> = ({ item, removeFromList }) => {
 
 // const ShoppingListItem = (args: object) => {
-const ShoppingListItem = ({ item, keyId, removeFromList }: { item: string; keyId: string; removeFromList: (itemToDelete: string) => void }) => {
+const ShoppingListItem = ({ item, removeFromList }: { item: string; removeFromList: () => void }) => {
   const [selected, setSelected] = useState(false);
 
   const toggleCheckbox = () => setSelected(!selected);
@@ -22,7 +22,6 @@ const ShoppingListItem = ({ item, keyId, removeFromList }: { item: string; keyId
   return (
     <ListItem.Swipeable
       bottomDivider
-      key={keyId}
       rightWidth={70}
       containerStyle={selected && {backgroundColor: "#97a690"}}
       // style={selected && styles.listItem}
@@ -41,7 +40,7 @@ const ShoppingListItem = ({ item, keyId, removeFromList }: { item: string; keyId
       // )}
       rightContent={() => (
         <Button
-          onPress={() => removeFromList(item)}
+          onPress={() => removeFromList()}
           style={styles.buttonItem}
           // icon={{ name: 'delete', color: 'white' }}
           buttonStyle={{ minHeight: '100%', backgroundColor: 'red' }}

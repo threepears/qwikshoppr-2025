@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { Button, Header, Input } from "@rn-vui/base";
-import ShoppingList from "./components/ShoppingList";
+import ShoppingList, { type ShoppingItem } from "./components/ShoppingList";
 
 const { width, height } = Dimensions.get("window");
 const CartImage = require("@/assets/images/cart-icon.png");
@@ -26,6 +26,21 @@ const CartImage = require("@/assets/images/cart-icon.png");
 //   await storage.removeItem("userToken");
 // }
 
+// IDs only need to be unique while the app is running, so storage stays a plain string[]
+let nextItemId = 0;
+const createItem = (name: string): ShoppingItem => ({ id: `item-${nextItemId++}`, name });
+
+const saveItems = (items: ShoppingItem[]) =>
+  AsyncStorage.setItem("groceries", JSON.stringify(items.map(({ name }) => name)));
+
+// Splits on "next" only as a whole word, so "nextera" is left alone
+const parseItemNames = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/\bnext\b/)
+    .map((name) => name.trim())
+    .filter(Boolean);
+
 const getLocalStorageItems = async () => {
   let localItems: string[] = [];
   const stored = await AsyncStorage.getItem("groceries");
@@ -33,7 +48,7 @@ const getLocalStorageItems = async () => {
   if (stored) {
     localItems = JSON.parse(stored);
   }
-  return localItems
+  return localItems.map(createItem);
 }
 
 export default function Index() {
@@ -47,7 +62,7 @@ export default function Index() {
   
 
   const [itemListText, setItemListText] = useState<string>("");
-  const [items, setItems] = useState<string[]>([]);
+  const [items, setItems] = useState<ShoppingItem[]>([]);
 
   useEffect(() => {
     console.log("INSIDE THE USE EFFECT")
@@ -74,24 +89,23 @@ export default function Index() {
     console.log("ITEMS", items);
     console.log("NEW ITEMS TO ADD", itemListText);
 
-    const itemList = itemListText ? itemListText.toLowerCase().split("next") : [];
-    const finalList = items.concat(itemList.map((item) => item.trim()));
+    const finalList = items.concat(parseItemNames(itemListText).map(createItem));
 
     console.log("FINAL LIST", finalList);
 
     setItemListText("");
-    await AsyncStorage.setItem("groceries", JSON.stringify(finalList));
+    await saveItems(finalList);
     // localStorage.setItem("groceries", JSON.stringify(finalList));
     setItems(finalList);
   }
 
-  const removeFromList = async (itemToDelete: string) => {
-    console.log("REMOVING ITEM", itemToDelete);
-    const finalList = items.filter((item: string) => item !== itemToDelete);
+  const removeFromList = async (idToDelete: string) => {
+    console.log("REMOVING ITEM", idToDelete);
+    const finalList = items.filter((item) => item.id !== idToDelete);
     console.log("AFTER ITEM REMOVED", finalList);
 
     setItemListText("");
-    AsyncStorage.setItem("groceries", JSON.stringify(finalList));
+    saveItems(finalList);
     // localStorage.setItem("groceries", JSON.stringify(finalList));
     setItems(finalList);
   }
