@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 // import { MMKV } from 'react-native-mmkv';
-import { createAsyncStorage } from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   Dimensions,
   // ImageBackground,
@@ -15,8 +15,8 @@ import ShoppingList from "./components/ShoppingList";
 const { width, height } = Dimensions.get("window");
 const CartImage = require("@/assets/images/cart-icon.png");
 // const storage = new MMKV()
-const storage = createAsyncStorage("appDB");
-
+// const storage = createAsyncStorage("appDB");
+// console.log("STORAGE?????", storage)
 // async function demo() {
 //   await storage.setItem("userToken", "abc123");
 
@@ -28,7 +28,7 @@ const storage = createAsyncStorage("appDB");
 
 const getLocalStorageItems = async () => {
   let localItems: string[] = [];
-  const stored = await storage.getItem("groceries");
+  const stored = await AsyncStorage.getItem("groceries");
   console.log("STORED", stored)
   if (stored) {
     localItems = JSON.parse(stored);
@@ -71,16 +71,16 @@ export default function Index() {
   const MyCustomTitle = () => <Text style={styles.headerText}>QwikShoppr</Text>;
 
   const createList = async () => {
-    console.log("ITEM LIST TEXT", itemListText);
     console.log("ITEMS", items);
-    
+    console.log("NEW ITEMS TO ADD", itemListText);
+
     const itemList = itemListText ? itemListText.toLowerCase().split("next") : [];
-    const finalList = itemList.map((item) => item.trim()).concat(items);
+    const finalList = items.concat(itemList.map((item) => item.trim()));
 
     console.log("FINAL LIST", finalList);
 
     setItemListText("");
-    await storage.setItem("groceries", JSON.stringify(finalList));
+    await AsyncStorage.setItem("groceries", JSON.stringify(finalList));
     // localStorage.setItem("groceries", JSON.stringify(finalList));
     setItems(finalList);
   }
@@ -91,7 +91,7 @@ export default function Index() {
     console.log("AFTER ITEM REMOVED", finalList);
 
     setItemListText("");
-    storage.setItem("groceries", JSON.stringify(finalList));
+    AsyncStorage.setItem("groceries", JSON.stringify(finalList));
     // localStorage.setItem("groceries", JSON.stringify(finalList));
     setItems(finalList);
   }
