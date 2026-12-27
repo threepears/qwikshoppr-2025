@@ -34,7 +34,15 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "QwikShoppr uses the microphone so you can speak your shopping list.",
+          "speechRecognitionPermission": "QwikShoppr turns what you say into shopping list items."
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true

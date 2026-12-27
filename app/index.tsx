@@ -6,11 +6,11 @@ import {
   // ImageBackground,
   StyleSheet,
   Text,
-  View,
 } from "react-native";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { Button, Header, Input } from "@rn-vui/base";
 import ShoppingList, { type ShoppingItem } from "./components/ShoppingList";
+import { parseItemNames } from "@/lib/parseItems";
 
 const { width, height } = Dimensions.get("window");
 const CartImage = require("@/assets/images/cart-icon.png");
@@ -32,14 +32,6 @@ const createItem = (name: string): ShoppingItem => ({ id: `item-${nextItemId++}`
 
 const saveItems = (items: ShoppingItem[]) =>
   AsyncStorage.setItem("groceries", JSON.stringify(items.map(({ name }) => name)));
-
-// Splits on "next" only as a whole word, so "nextera" is left alone
-const parseItemNames = (text: string) =>
-  text
-    .toLowerCase()
-    .split(/\bnext\b/)
-    .map((name) => name.trim())
-    .filter(Boolean);
 
 const getLocalStorageItems = async () => {
   let localItems: string[] = [];
@@ -124,17 +116,23 @@ export default function Index() {
 
           <ShoppingList items={items} removeFromList={removeFromList}></ShoppingList>
 
-          <View style={styles.footerInput}>
+          <SafeAreaView style={styles.footerInput} edges={["bottom"]}>
             <Input
               placeholder="Type Here..."
-              errorStyle={{ margin: 0 }}
+              renderErrorMessage={false}
               inputContainerStyle={{borderBottomWidth:0}}
               containerStyle={styles.textInput}
               onChangeText={setItemListText}
               value={itemListText}
             />
-            <Button onPress={createList} style={styles.button} title="Submit" />
-          </View>
+            <Button
+              onPress={createList}
+              buttonStyle={styles.button}
+              containerStyle={styles.buttonContainer}
+              titleStyle={styles.buttonTitle}
+              title="Create List"
+            />
+          </SafeAreaView>
         {/* </ImageBackground> */}
       </SafeAreaView>
     </SafeAreaProvider>
@@ -157,10 +155,18 @@ const styles = StyleSheet.create({
     //   padding: 30,
   },
   button: {
-    backgroundColor: "#FF0000",
+    backgroundColor: "#800000",
     backgroundImage:
-      "linear-gradient(to bottom,rgb(193, 8, 8) 0%,#FF0000 100%)" /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */,
-    borderRadius: 8,
+      "linear-gradient(to bottom,#660000 0%,#8c0000 100%)" /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */,
+    borderRadius: 6,
+  },
+  buttonContainer: {
+    borderRadius: 6,
+    width: "100%",
+  },
+  buttonTitle: {
+    color: "#fff",
+    fontWeight: "bold",
   },
   container: {
     backgroundImage: `url(${CartImage})`,
@@ -176,16 +182,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#4d9900",
     backgroundImage:
       "linear-gradient(to bottom, #4d9900 0%,#336600 100%)" /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */,
-    bottom: 0,
-    display: "flex",
     filter:
       "progid:DXImageTransform.Microsoft.gradient( startColorstr='#4d9900', endColorstr='#336600',GradientType=0 )",
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "space-around",
+    gap: 10,
     padding: 10,
-    position: "fixed",
-    width: "100%",
   },
   header: {
     backgroundColor: "#4d9900",
@@ -215,12 +215,8 @@ const styles = StyleSheet.create({
   },
   textInput: {
     backgroundColor: "#fff",
-    borderBottomWidth: 0,
-    borderTopWidth: 0,
-    display: "flex",
-    marginRight: 16,
-    padding: 0,
-    width: "75%"
+    borderRadius: 6,
+    width: "100%",
   },
   text: {
     color: "#fff",

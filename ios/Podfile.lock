@@ -91,6 +91,8 @@ PODS:
   - ExpoRouter (58.1.2):
     - ExpoModulesCore
     - RNScreens
+  - ExpoSpeechRecognition (58.2.0):
+    - ExpoModulesCore
   - ExpoSplashScreen (58.0.16):
     - ExpoModulesCore
   - ExpoStatusBar (58.0.6):
@@ -2256,6 +2258,7 @@ DEPENDENCIES:
   - ExpoModulesWorklets (from `../node_modules/expo-modules-core/ExpoModulesWorklets.podspec`)
   - ExpoModulesWorkletsAdapter (from `../node_modules/expo-modules-core`)
   - ExpoRouter (from `../node_modules/expo-router/ios`)
+  - ExpoSpeechRecognition (from `../node_modules/expo-speech-recognition/ios`)
   - ExpoSplashScreen (from `../node_modules/expo-splash-screen/ios`)
   - ExpoStatusBar (from `../node_modules/expo-status-bar/ios`)
   - ExpoSymbols (from `../node_modules/expo-symbols/ios`)
@@ -2394,6 +2397,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-modules-core"
   ExpoRouter:
     :path: "../node_modules/expo-router/ios"
+  ExpoSpeechRecognition:
+    :path: "../node_modules/expo-speech-recognition/ios"
   ExpoSplashScreen:
     :path: "../node_modules/expo-splash-screen/ios"
   ExpoStatusBar:
@@ -2610,6 +2615,7 @@ SPEC CHECKSUMS:
   ExpoModulesWorklets: b642e3cb4ceb059c0b86af5856445b25d0e289df
   ExpoModulesWorkletsAdapter: a5d7f1b6e9229ac54bbe481c41e93e0cdfb65cbf
   ExpoRouter: 6654a0c299f91185e3b986ea3c6541b8f0a1b3bf
+  ExpoSpeechRecognition: fe5034b710eaeec7f856b1b59257b70b3ecf73e3
   ExpoSplashScreen: e24fefe6038ee8e0211f70ece60a2e12a2e93dff
   ExpoStatusBar: 2c483956629695fe37c84629ba590c7e5025a8b0
   ExpoSymbols: 43a42871f937948a752814aaf3b0f9f0957a71c6

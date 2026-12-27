@@ -45,6 +45,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>QwikShoppr uses the microphone so you can speak your shopping list.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>QwikShoppr turns what you say into shopping list items.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).expo.index_route</string>
