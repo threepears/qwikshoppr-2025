@@ -3,13 +3,14 @@ import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   Dimensions,
-  // ImageBackground,
   StyleSheet,
   Text,
 } from "react-native";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
-import { Button, Header, Input } from "@rn-vui/base";
+import { Header, Input } from "@rn-vui/base";
 import ShoppingList, { type ShoppingItem } from "./components/ShoppingList";
+import RecordButton from "@/components/RecordButton";
+import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import { parseItemNames } from "@/lib/parseItems";
 
 const { width, height } = Dimensions.get("window");
@@ -77,19 +78,20 @@ export default function Index() {
 
   const MyCustomTitle = () => <Text style={styles.headerText}>QwikShoppr</Text>;
 
-  const createList = async () => {
+  const createList = async (text: string) => {
     console.log("ITEMS", items);
-    console.log("NEW ITEMS TO ADD", itemListText);
+    console.log("NEW ITEMS TO ADD", text);
 
-    const finalList = items.concat(parseItemNames(itemListText).map(createItem));
+    const finalList = items.concat(parseItemNames(text).map(createItem));
 
     console.log("FINAL LIST", finalList);
 
-    setItemListText("");
     await saveItems(finalList);
     // localStorage.setItem("groceries", JSON.stringify(finalList));
     setItems(finalList);
   }
+
+  const { recording, transcript, start, stop } = useVoiceRecorder(createList);
 
   const removeFromList = async (idToDelete: string) => {
     console.log("REMOVING ITEM", idToDelete);
@@ -108,7 +110,6 @@ export default function Index() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container} edges={["left", "right"]}>
-        {/* <ImageBackground source={CartImage} resizeMode="cover" style={styles.backgroundImage}> */}
           <Header
             centerComponent={<MyCustomTitle />}
             containerStyle={styles.header}
@@ -122,18 +123,16 @@ export default function Index() {
               renderErrorMessage={false}
               inputContainerStyle={{borderBottomWidth:0}}
               containerStyle={styles.textInput}
+              editable={!recording}
               onChangeText={setItemListText}
-              value={itemListText}
+              onSubmitEditing={() => {
+                setItemListText("");
+                createList(itemListText);
+              }}
+              value={transcript || itemListText}
             />
-            <Button
-              onPress={createList}
-              buttonStyle={styles.button}
-              containerStyle={styles.buttonContainer}
-              titleStyle={styles.buttonTitle}
-              title="Create List"
-            />
+            <RecordButton recording={recording} onPress={() => (recording ? stop() : start())} />
           </SafeAreaView>
-        {/* </ImageBackground> */}
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -153,20 +152,6 @@ const styles = StyleSheet.create({
     // alignItems: "center",
     // justifyContent: "center",
     //   padding: 30,
-  },
-  button: {
-    backgroundColor: "#800000",
-    backgroundImage:
-      "linear-gradient(to bottom,#660000 0%,#8c0000 100%)" /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */,
-    borderRadius: 6,
-  },
-  buttonContainer: {
-    borderRadius: 6,
-    width: "100%",
-  },
-  buttonTitle: {
-    color: "#fff",
-    fontWeight: "bold",
   },
   container: {
     backgroundImage: `url(${CartImage})`,
