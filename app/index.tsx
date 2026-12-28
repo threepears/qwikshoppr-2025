@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
+  Image,
   StyleSheet,
   Text,
+  View,
 } from "react-native";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { Header, Input } from "@rn-vui/base";
-import ShoppingList, { type ShoppingItem } from "./components/ShoppingList";
+import ShoppingList, { type ShoppingItem } from "@/components/ShoppingList";
 import RecordButton from "@/components/RecordButton";
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import { parseItemNames } from "@/lib/parseItems";
@@ -86,7 +88,10 @@ export default function Index() {
             containerStyle={styles.header}
           />
 
-          <ShoppingList items={items} removeFromList={removeFromList} toggleChecked={toggleChecked}></ShoppingList>
+          <View style={styles.listArea}>
+            <Image source={CartImage} resizeMode="contain" style={styles.cartImage} />
+            <ShoppingList items={items} removeFromList={removeFromList} toggleChecked={toggleChecked}></ShoppingList>
+          </View>
 
           <SafeAreaView style={styles.footerInput} edges={["bottom"]}>
             <Input
@@ -110,12 +115,15 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
+  // Sits behind the list, centered between the header and footer
+  cartImage: {
+    height: "100%",
+    left: "20%",
+    position: "absolute",
+    width: "60%",
+  },
   container: {
-    backgroundImage: `url(${CartImage})`,
     backgroundColor: "#2d4f20",
-    backgroundPosition: "center",
-    backgroundRepeat: "no-repeat",
-    backgroundSize: "cover",
     flex: 1,
   },
   footerInput: {
@@ -141,6 +149,9 @@ const styles = StyleSheet.create({
     textShadowColor: "#336600",
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
+  },
+  listArea: {
+    flex: 1,
   },
   textInput: {
     backgroundColor: "#fff",
