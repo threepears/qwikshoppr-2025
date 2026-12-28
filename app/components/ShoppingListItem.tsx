@@ -1,61 +1,36 @@
-import React, { useState } from "react";
+import React from "react";
 import { StyleSheet } from "react-native";
-import { Button, CheckBox, Icon, ListItem } from "@rn-vui/base";
+import { Button, ListItem } from "@rn-vui/base";
 import { FontAwesome } from '@expo/vector-icons';
 
-// type ShoppingListItemProps = {
-//   item: string;
-//   key: string;
-//   removeFromList: (itemToDelete: string) => void;
-// };
-// const ShoppingListItem: React.FC<ShoppingListItemProps> = ({ item, removeFromList }) => {
+type ShoppingListItemProps = {
+  item: string;
+  checked: boolean;
+  toggleChecked: () => void;
+  removeFromList: () => void;
+};
 
-// const ShoppingListItem = (args: object) => {
-const ShoppingListItem = ({ item, removeFromList }: { item: string; removeFromList: () => void }) => {
-  const [selected, setSelected] = useState(false);
-
-  const toggleCheckbox = () => setSelected(!selected);
-
-  console.log("ITEM IN ITEM", item);
-  console.log("SELECTED", selected);
-
+const ShoppingListItem = ({ item, checked, toggleChecked, removeFromList }: ShoppingListItemProps) => {
   return (
     <ListItem.Swipeable
       bottomDivider
       rightWidth={70}
-      containerStyle={selected && {backgroundColor: "#97a690"}}
-      // style={selected && styles.listItem}
-      // rightContent={(reset) => (
-      //   <Button
-      //     // title="Info"
-      //     containerStyle={{
-      //       flex: 1,
-      //       justifyContent: "center",
-      //       backgroundColor: "red",
-      //     }}
-      //     onPress={() => reset()}
-      //     icon={{ name: "delete", color: "white" }}
-      //     buttonStyle={{ minHeight: "100%" }}
-      //   />
-      // )}
+      containerStyle={checked && {backgroundColor: "#97a690"}}
       rightContent={() => (
         <Button
           onPress={() => removeFromList()}
           style={styles.buttonItem}
-          // icon={{ name: 'delete', color: 'white' }}
           buttonStyle={{ minHeight: '100%', backgroundColor: 'red' }}
           containerStyle={{ height: '100%' }}
         >
           <FontAwesome name="trash" size={30} color="white" />
-          {/* <Icon name="delete" color="white" /> */}
         </Button>
       )}
     >
       <ListItem.CheckBox
-        checked={selected}
-        containerStyle={selected && {backgroundColor: "#97a690"}}
-        onPress={toggleCheckbox}
-        // Use ThemeProvider to make change for all checkbox
+        checked={checked}
+        containerStyle={checked && {backgroundColor: "#97a690"}}
+        onPress={toggleChecked}
         iconType="material-community"
         checkedIcon="check-circle"
         size={36}

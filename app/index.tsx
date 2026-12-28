@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 // import { MMKV } from 'react-native-mmkv';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -12,6 +12,7 @@ import ShoppingList, { type ShoppingItem } from "./components/ShoppingList";
 import RecordButton from "@/components/RecordButton";
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import { parseItemNames } from "@/lib/parseItems";
+import { parseStoredItems, serializeItems, type StoredItem } from "@/lib/storedItems";
 
 const { width, height } = Dimensions.get("window");
 const CartImage = require("@/assets/images/cart-icon.png");
@@ -27,21 +28,14 @@ const CartImage = require("@/assets/images/cart-icon.png");
 //   await storage.removeItem("userToken");
 // }
 
-// IDs only need to be unique while the app is running, so storage stays a plain string[]
+// IDs only need to be unique while the app is running, so they are not saved
 let nextItemId = 0;
-const createItem = (name: string): ShoppingItem => ({ id: `item-${nextItemId++}`, name });
-
-const saveItems = (items: ShoppingItem[]) =>
-  AsyncStorage.setItem("groceries", JSON.stringify(items.map(({ name }) => name)));
+const withId = (item: StoredItem): ShoppingItem => ({ id: `item-${nextItemId++}`, ...item });
 
 const getLocalStorageItems = async () => {
-  let localItems: string[] = [];
   const stored = await AsyncStorage.getItem("groceries");
   console.log("STORED", stored)
-  if (stored) {
-    localItems = JSON.parse(stored);
-  }
-  return localItems.map(createItem);
+  return parseStoredItems(stored).map(withId);
 }
 
 export default function Index() {
@@ -56,6 +50,22 @@ export default function Index() {
 
   const [itemListText, setItemListText] = useState<string>("");
   const [items, setItems] = useState<ShoppingItem[]>([]);
+  // Always the latest list, so changes that happen close together build on each other
+  const latestItems = useRef<ShoppingItem[]>([]);
+
+  const showItems = (newItems: ShoppingItem[]) => {
+    latestItems.current = newItems;
+    setItems(newItems);
+  };
+
+  const updateItems = async (change: (current: ShoppingItem[]) => ShoppingItem[]) => {
+    showItems(change(latestItems.current));
+    try {
+      await AsyncStorage.setItem("groceries", serializeItems(latestItems.current));
+    } catch (error) {
+      console.error("Error saving list:", error);
+    }
+  };
 
   useEffect(() => {
     console.log("INSIDE THE USE EFFECT")
@@ -66,7 +76,7 @@ export default function Index() {
     const fetchData = async () => {
       try {
         const localItems = await getLocalStorageItems()
-        setItems(localItems);
+        showItems(localItems);
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -79,30 +89,23 @@ export default function Index() {
   const MyCustomTitle = () => <Text style={styles.headerText}>QwikShoppr</Text>;
 
   const createList = async (text: string) => {
-    console.log("ITEMS", items);
     console.log("NEW ITEMS TO ADD", text);
-
-    const finalList = items.concat(parseItemNames(text).map(createItem));
-
-    console.log("FINAL LIST", finalList);
-
-    await saveItems(finalList);
-    // localStorage.setItem("groceries", JSON.stringify(finalList));
-    setItems(finalList);
+    const newItems = parseItemNames(text).map((name) => withId({ name, checked: false }));
+    await updateItems((current) => current.concat(newItems));
   }
 
   const { recording, transcript, start, stop } = useVoiceRecorder(createList);
 
   const removeFromList = async (idToDelete: string) => {
     console.log("REMOVING ITEM", idToDelete);
-    const finalList = items.filter((item) => item.id !== idToDelete);
-    console.log("AFTER ITEM REMOVED", finalList);
-
     setItemListText("");
-    saveItems(finalList);
-    // localStorage.setItem("groceries", JSON.stringify(finalList));
-    setItems(finalList);
+    await updateItems((current) => current.filter((item) => item.id !== idToDelete));
   }
+
+  const toggleChecked = (idToToggle: string) =>
+    updateItems((current) =>
+      current.map((item) => (item.id === idToToggle ? { ...item, checked: !item.checked } : item))
+    );
 
   console.log("ITEMS", items);
   console.log("TEXT", itemListText);
@@ -115,7 +118,7 @@ export default function Index() {
             containerStyle={styles.header}
           />
 
-          <ShoppingList items={items} removeFromList={removeFromList}></ShoppingList>
+          <ShoppingList items={items} removeFromList={removeFromList} toggleChecked={toggleChecked}></ShoppingList>
 
           <SafeAreaView style={styles.footerInput} edges={["bottom"]}>
             <Input
@@ -176,7 +179,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#4d9900",
     borderBottomWidth: 0,
     paddingBottom: 14,
-    paddingTop: 12,
+    paddingTop: 0,
     // backgroundImage:
     //   "-moz-linear-gradient(top, #4d9900 0%, #336600 100%)" /* FF3.6-15 */,
     // backgroundColor:
