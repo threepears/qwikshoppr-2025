@@ -1,5 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
-// import { MMKV } from 'react-native-mmkv';
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   Dimensions,
@@ -34,45 +33,30 @@ const withId = (item: StoredItem): ShoppingItem => ({ id: `item-${nextItemId++}`
 
 const getLocalStorageItems = async () => {
   const stored = await AsyncStorage.getItem("groceries");
-  console.log("STORED", stored)
   return parseStoredItems(stored).map(withId);
 }
 
-export default function Index() {
-  // let localItems: string[] = [];
-  // const stored = await storage.getItem("groceries");
-  // console.log("STORED", stored)
-  // if (stored) {
-  //   localItems = JSON.parse(stored);
-  // }
-
-  
-
+export default function Index() {  
   const [itemListText, setItemListText] = useState<string>("");
   const [items, setItems] = useState<ShoppingItem[]>([]);
   // Always the latest list, so changes that happen close together build on each other
   const latestItems = useRef<ShoppingItem[]>([]);
 
-  const showItems = (newItems: ShoppingItem[]) => {
+  const showItems = useCallback((newItems: ShoppingItem[]) => {
     latestItems.current = newItems;
     setItems(newItems);
-  };
+  }, []);
 
-  const updateItems = async (change: (current: ShoppingItem[]) => ShoppingItem[]) => {
+  const updateItems = useCallback(async (change: (current: ShoppingItem[]) => ShoppingItem[]) => {
     showItems(change(latestItems.current));
     try {
       await AsyncStorage.setItem("groceries", serializeItems(latestItems.current));
     } catch (error) {
       console.error("Error saving list:", error);
     }
-  };
+  }, [showItems]);
 
   useEffect(() => {
-    console.log("INSIDE THE USE EFFECT")
-    // const itemList = itemListText ? itemListText.toLowerCase().split("next") : [];
-    // const finalList = itemList.map((item) => item.trim());
-
-    // setItems(finalList);
     const fetchData = async () => {
       try {
         const localItems = await getLocalStorageItems()
@@ -83,38 +67,35 @@ export default function Index() {
     };
 
     fetchData();
-  // }, [itemListText]);
-  }, []);
-
-  const MyCustomTitle = () => <Text style={styles.headerText}>QwikShoppr</Text>;
+  }, [showItems]);
 
   const createList = async (text: string) => {
-    console.log("NEW ITEMS TO ADD", text);
     const newItems = parseItemNames(text).map((name) => withId({ name, checked: false }));
     await updateItems((current) => current.concat(newItems));
   }
 
   const { recording, transcript, start, stop } = useVoiceRecorder(createList);
 
-  const removeFromList = async (idToDelete: string) => {
-    console.log("REMOVING ITEM", idToDelete);
-    setItemListText("");
-    await updateItems((current) => current.filter((item) => item.id !== idToDelete));
-  }
+  // These stay the same between renders, so ShoppingList only redraws when the items change
+  const removeFromList = useCallback(
+    (idToDelete: string) =>
+      updateItems((current) => current.filter((item) => item.id !== idToDelete)),
+    [updateItems]
+  );
 
-  const toggleChecked = (idToToggle: string) =>
-    updateItems((current) =>
-      current.map((item) => (item.id === idToToggle ? { ...item, checked: !item.checked } : item))
-    );
-
-  console.log("ITEMS", items);
-  console.log("TEXT", itemListText);
+  const toggleChecked = useCallback(
+    (idToToggle: string) =>
+      updateItems((current) =>
+        current.map((item) => (item.id === idToToggle ? { ...item, checked: !item.checked } : item))
+      ),
+    [updateItems]
+  );
 
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container} edges={["left", "right"]}>
           <Header
-            centerComponent={<MyCustomTitle />}
+            centerComponent={<Text style={styles.headerText}>QwikShoppr</Text>}
             containerStyle={styles.header}
           />
 

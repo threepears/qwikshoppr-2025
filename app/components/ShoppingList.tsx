@@ -1,4 +1,4 @@
-import React from "react";
+import React, { memo } from "react";
 import { FlatList } from 'react-native';
 import ShoppingListItem from "./ShoppingListItem";
 import type { StoredItem } from "@/lib/storedItems";
@@ -26,4 +26,4 @@ const ShoppingList = ({ items, removeFromList, toggleChecked }: ShoppingListProp
     />
   )
   
-export default ShoppingList;
+export default memo(ShoppingList);
