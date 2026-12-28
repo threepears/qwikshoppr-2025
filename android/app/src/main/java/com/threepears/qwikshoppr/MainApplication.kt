@@ -1,4 +1,4 @@
-package com.anonymous.qwikshoppr2025
+package com.threepears.qwikshoppr
 
 import android.app.Application
 import android.content.res.Configuration

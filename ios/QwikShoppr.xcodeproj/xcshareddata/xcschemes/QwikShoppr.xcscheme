@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "qwikshoppr2025.app"
-               BlueprintName = "qwikshoppr2025"
-               ReferencedContainer = "container:qwikshoppr2025.xcodeproj">
+               BuildableName = "QwikShoppr.app"
+               BlueprintName = "QwikShoppr"
+               ReferencedContainer = "container:QwikShoppr.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "qwikshoppr2025Tests.xctest"
-               BlueprintName = "qwikshoppr2025Tests"
-               ReferencedContainer = "container:qwikshoppr2025.xcodeproj">
+               BuildableName = "QwikShopprTests.xctest"
+               BlueprintName = "QwikShopprTests"
+               ReferencedContainer = "container:QwikShoppr.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "qwikshoppr2025.app"
-            BlueprintName = "qwikshoppr2025"
-            ReferencedContainer = "container:qwikshoppr2025.xcodeproj">
+            BuildableName = "QwikShoppr.app"
+            BlueprintName = "QwikShoppr"
+            ReferencedContainer = "container:QwikShoppr.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "qwikshoppr2025.app"
-            BlueprintName = "qwikshoppr2025"
-            ReferencedContainer = "container:qwikshoppr2025.xcodeproj">
+            BuildableName = "QwikShoppr.app"
+            BlueprintName = "QwikShoppr"
+            ReferencedContainer = "container:QwikShoppr.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

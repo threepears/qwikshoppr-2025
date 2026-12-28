@@ -1,4 +1,4 @@
-package com.anonymous.qwikshoppr2025
+package com.threepears.qwikshoppr
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

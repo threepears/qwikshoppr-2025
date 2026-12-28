@@ -1,5 +1,5 @@
 // Temporary screen for testing speech recognition with a fixed recording. Delete it when no longer needed.
-// Open it in the simulator with:  xcrun simctl openurl booted "myapp://voice-test"
+// Open it in the simulator with:  xcrun simctl openurl booted "qwikshoppr://voice-test"
 import React, { useEffect, useState } from "react";
 import { Asset } from "expo-asset";
 import { useLocalSearchParams } from "expo-router";

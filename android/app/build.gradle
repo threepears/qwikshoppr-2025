@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.anonymous.qwikshoppr2025'
+    namespace 'com.threepears.qwikshoppr'
     defaultConfig {
-        applicationId 'com.anonymous.qwikshoppr2025'
+        applicationId 'com.threepears.qwikshoppr'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
