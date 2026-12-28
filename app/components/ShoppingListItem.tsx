@@ -50,9 +50,6 @@ const styles = StyleSheet.create({
     height: '100%',
     width: 70,
   },
-  listItem: {
-    backgroundColor: "rgba(255, 255, 255, 0.5)",
-  },
 })
 
 export default ShoppingListItem;

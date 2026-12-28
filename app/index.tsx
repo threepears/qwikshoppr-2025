@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  Dimensions,
   StyleSheet,
   Text,
 } from "react-native";
@@ -13,19 +12,7 @@ import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import { parseItemNames } from "@/lib/parseItems";
 import { parseStoredItems, serializeItems, type StoredItem } from "@/lib/storedItems";
 
-const { width, height } = Dimensions.get("window");
 const CartImage = require("@/assets/images/cart-icon.png");
-// const storage = new MMKV()
-// const storage = createAsyncStorage("appDB");
-// console.log("STORAGE?????", storage)
-// async function demo() {
-//   await storage.setItem("userToken", "abc123");
-
-//   const token = await storage.getItem("userToken");
-//   console.log("Stored token:", token); // abc123
-
-//   await storage.removeItem("userToken");
-// }
 
 // IDs only need to be unique while the app is running, so they are not saved
 let nextItemId = 0;
@@ -36,7 +23,7 @@ const getLocalStorageItems = async () => {
   return parseStoredItems(stored).map(withId);
 }
 
-export default function Index() {  
+export default function Index() {
   const [itemListText, setItemListText] = useState<string>("");
   const [items, setItems] = useState<ShoppingItem[]>([]);
   // Always the latest list, so changes that happen close together build on each other
@@ -123,24 +110,8 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
-  backgroundImage: {
-    // backgroundPosition: "center",
-    flex: 1,
-    // height: height,
-    // width: width,
-    // resizeMode: "contain", // Cover the entire area, potentially cropping the image
-    justifyContent: "center", // Center content vertically
-    // alignItems: "center",
-    // position: "static",
-    //   width: 280,
-    // alignItems: "center",
-    // justifyContent: "center",
-    //   padding: 30,
-  },
   container: {
     backgroundImage: `url(${CartImage})`,
-    // backgroundImage:
-    //   "url('http://localhost:8081/assets/?unstable_path=.%2Fassets%2Fimages/cart-icon.png')",
     backgroundColor: "#2d4f20",
     backgroundPosition: "center",
     backgroundRepeat: "no-repeat",
@@ -151,8 +122,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#4d9900",
     backgroundImage:
       "linear-gradient(to bottom, #4d9900 0%,#336600 100%)" /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */,
-    filter:
-      "progid:DXImageTransform.Microsoft.gradient( startColorstr='#4d9900', endColorstr='#336600',GradientType=0 )",
     gap: 10,
     padding: 10,
   },
@@ -161,14 +130,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0,
     paddingBottom: 14,
     paddingTop: 0,
-    // backgroundImage:
-    //   "-moz-linear-gradient(top, #4d9900 0%, #336600 100%)" /* FF3.6-15 */,
-    // backgroundColor:
-    //   "-webkit-linear-gradient(top, #4d9900 0%,#336600 100%)" /* Chrome10-25,Safari5.1-6 */,
     backgroundImage:
       "linear-gradient(to bottom, #4d9900 0%,#336600 100%)" /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */,
-    filter:
-      "progid:DXImageTransform.Microsoft.gradient( startColorstr='#4d9900', endColorstr='#336600',GradientType=0 )",
   },
   headerText: {
     color: "#fff",
@@ -179,15 +142,9 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
-  listItem: {
-    width: "100%",
-  },
   textInput: {
     backgroundColor: "#fff",
     borderRadius: 6,
     width: "100%",
-  },
-  text: {
-    color: "#fff",
   },
 });
