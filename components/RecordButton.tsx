@@ -11,6 +11,8 @@ import Animated, {
 } from "react-native-reanimated";
 
 const PULSE_MS = 1400; // One direction: dark to bright, or bright to dark
+const STROKE = 2; // Thickness of the line around the edge
+const BUTTON_PADDING = 11; // Above and below the text; raise it for a taller button
 
 type RecordButtonProps = {
   recording: boolean;
@@ -35,14 +37,16 @@ const RecordButton = ({ recording, onPress }: RecordButtonProps) => {
   const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
 
   return (
-    <View style={[styles.container, recording && styles.recording]}>
-      {recording && <Animated.View style={[StyleSheet.absoluteFill, styles.glow, glowStyle]} />}
-      <Button
-        onPress={onPress}
-        buttonStyle={recording ? styles.clear : styles.idle}
-        titleStyle={styles.title}
-        title={recording ? "Stop Recording" : "Create List"}
-      />
+    <View style={styles.stroke}>
+      <View style={[styles.face, recording && styles.recording]}>
+        {recording && <Animated.View style={[StyleSheet.absoluteFill, styles.glow, glowStyle]} />}
+        <Button
+          onPress={onPress}
+          buttonStyle={recording ? styles.clear : styles.idle}
+          titleStyle={styles.title}
+          title={recording ? "Stop Recording" : "Create List"}
+        />
+      </View>
     </View>
   );
 };
@@ -50,11 +54,11 @@ const RecordButton = ({ recording, onPress }: RecordButtonProps) => {
 const styles = StyleSheet.create({
   clear: {
     backgroundColor: "transparent",
+    paddingVertical: BUTTON_PADDING,
   },
-  container: {
-    borderRadius: 6,
+  face: {
+    borderRadius: 6 - STROKE,
     overflow: "hidden",
-    width: "100%",
   },
   // Brightest in the middle, so the button looks lit from behind
   glow: {
@@ -64,9 +68,19 @@ const styles = StyleSheet.create({
   idle: {
     backgroundColor: "#800000",
     backgroundImage: "linear-gradient(to bottom, #660000 0%, #8c0000 100%)",
+    paddingVertical: BUTTON_PADDING,
   },
   recording: {
     backgroundColor: "#c40000",
+  },
+  // Borders can't be gradients, so this shows around the edge of the face on top of it.
+  // It is the face's gradient upside down, which gives the button a raised look.
+  stroke: {
+    backgroundColor: "#800000",
+    backgroundImage: "linear-gradient(to bottom, #8c0000 0%, #660000 100%)",
+    borderRadius: 6,
+    padding: STROKE,
+    width: "100%",
   },
   title: {
     color: "#fff",

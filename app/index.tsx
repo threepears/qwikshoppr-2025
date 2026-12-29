@@ -2,13 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   Image,
+  Platform,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
-import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
-import { Header, Input } from "@rn-vui/base";
+import { useIsFocused } from "expo-router";
+import { SafeAreaView, SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import ShoppingList, { type ShoppingItem } from "@/components/ShoppingList";
+import ScreenHeader from "@/components/ScreenHeader";
 import RecordButton from "@/components/RecordButton";
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import { parseItemNames } from "@/lib/parseItems";
@@ -25,8 +26,13 @@ const getLocalStorageItems = async () => {
   return parseStoredItems(stored).map(withId);
 }
 
+// iOS reserves 34 at the bottom, but its swipe bar only fills about the lowest 13, so the button can
+// sit a little inside that space. Android's navigation buttons can fill theirs, so stay above it.
+const footerSpace = (bottomInset: number) =>
+  Math.max(Platform.OS === "ios" ? bottomInset - 12 : bottomInset + 10, 20);
+
 export default function Index() {
-  const [itemListText, setItemListText] = useState<string>("");
+  const insets = useSafeAreaInsets();
   const [items, setItems] = useState<ShoppingItem[]>([]);
   // Always the latest list, so changes that happen close together build on each other
   const latestItems = useRef<ShoppingItem[]>([]);
@@ -63,7 +69,14 @@ export default function Index() {
     await updateItems((current) => current.concat(newItems));
   }
 
-  const { recording, transcript, start, stop } = useVoiceRecorder(createList);
+  const { recording, start, stop } = useVoiceRecorder(createList);
+
+  // Leaving this screen stops the recording, and whatever was heard is still added to the list.
+  // Watching both values also covers a recording that only begins after the screen was left.
+  const isFocused = useIsFocused();
+  useEffect(() => {
+    if (recording && !isFocused) stop();
+  }, [recording, isFocused, stop]);
 
   // These stay the same between renders, so ShoppingList only redraws when the items change
   const removeFromList = useCallback(
@@ -83,32 +96,16 @@ export default function Index() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container} edges={["left", "right"]}>
-          <Header
-            centerComponent={<Text style={styles.headerText}>QwikShoppr</Text>}
-            containerStyle={styles.header}
-          />
+          <ScreenHeader />
 
           <View style={styles.listArea}>
             <Image source={CartImage} resizeMode="contain" style={styles.cartImage} />
             <ShoppingList items={items} removeFromList={removeFromList} toggleChecked={toggleChecked}></ShoppingList>
           </View>
 
-          <SafeAreaView style={styles.footerInput} edges={["bottom"]}>
-            <Input
-              placeholder="Type Here..."
-              renderErrorMessage={false}
-              inputContainerStyle={{borderBottomWidth:0}}
-              containerStyle={styles.textInput}
-              editable={!recording}
-              onChangeText={setItemListText}
-              onSubmitEditing={() => {
-                setItemListText("");
-                createList(itemListText);
-              }}
-              value={transcript || itemListText}
-            />
+          <View style={[styles.footer, { paddingBottom: footerSpace(insets.bottom) }]}>
             <RecordButton recording={recording} onPress={() => (recording ? stop() : start())} />
-          </SafeAreaView>
+          </View>
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -123,39 +120,15 @@ const styles = StyleSheet.create({
     width: "60%",
   },
   container: {
-    backgroundColor: "#2d4f20",
+    backgroundColor: "#3f6b2e",
     flex: 1,
   },
-  footerInput: {
-    backgroundColor: "#4d9900",
-    backgroundImage:
-      "linear-gradient(to bottom, #4d9900 0%,#336600 100%)" /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */,
-    gap: 10,
-    padding: 10,
-  },
-  header: {
-    backgroundColor: "#4d9900",
-    borderBottomWidth: 0,
-    paddingBottom: 14,
-    paddingTop: 0,
-    backgroundImage:
-      "linear-gradient(to bottom, #4d9900 0%,#336600 100%)" /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */,
-  },
-  headerText: {
-    color: "#fff",
-    fontFamily: "Verdana",
-    fontSize: 22,
-    fontWeight: "bold",
-    textShadowColor: "#336600",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
+  footer: {
+    backgroundColor: "#2d4f20",
+    paddingHorizontal: 30, // Keeps the button clear of the screen's rounded corners
+    paddingTop: 20,
   },
   listArea: {
     flex: 1,
-  },
-  textInput: {
-    backgroundColor: "#fff",
-    borderRadius: 6,
-    width: "100%",
   },
 });

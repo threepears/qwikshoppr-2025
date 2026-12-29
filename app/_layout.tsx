@@ -7,7 +7,9 @@ export default function RootLayout() {
         headerShown: false,
       }}
     >
-      <Stack.Screen name="index" />
+      {/* White clock and battery icons on iOS; ScreenHeader sets them on Android */}
+      <Stack.Screen name="index" options={{ statusBarStyle: "light" }} />
+      <Stack.Screen name="settings" options={{ statusBarStyle: "light" }} />
     </Stack>
   );
 }
