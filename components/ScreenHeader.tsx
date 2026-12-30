@@ -45,10 +45,10 @@ const ScreenHeader = ({ showBack = false }: { showBack?: boolean }) => (
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: "#2d4f20",
+    backgroundColor: "#28431b",
     borderBottomWidth: 0,
     paddingBottom: 14,
-    paddingTop: 7,
+    paddingTop: 14,
   },
   headerText: {
     color: "#fff",

@@ -44,7 +44,7 @@ const RecordButton = ({ recording, onPress }: RecordButtonProps) => {
           onPress={onPress}
           buttonStyle={recording ? styles.clear : styles.idle}
           titleStyle={styles.title}
-          title={recording ? "Stop Recording" : "Create List"}
+          title={recording ? "Stop Recording" : "Start Recording"}
         />
       </View>
     </View>

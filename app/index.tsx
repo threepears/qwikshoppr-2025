@@ -116,6 +116,7 @@ const styles = StyleSheet.create({
   cartImage: {
     height: "100%",
     left: "20%",
+    opacity: 0.3,
     position: "absolute",
     width: "60%",
   },
@@ -124,7 +125,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   footer: {
-    backgroundColor: "#2d4f20",
+    backgroundColor: "#28431b",
     paddingHorizontal: 30, // Keeps the button clear of the screen's rounded corners
     paddingTop: 20,
   },
