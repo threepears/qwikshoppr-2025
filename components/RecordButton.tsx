@@ -9,6 +9,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
+import { useColorScheme } from "@/hooks/useColorScheme";
 
 const PULSE_MS = 1400; // One direction: dark to bright, or bright to dark
 const STROKE = 2; // Thickness of the line around the edge
@@ -20,6 +21,7 @@ type RecordButtonProps = {
 };
 
 const RecordButton = ({ recording, onPress }: RecordButtonProps) => {
+  const { buttonColors: colors } = useColorScheme();
   const glow = useSharedValue(0);
 
   useEffect(() => {
@@ -36,13 +38,29 @@ const RecordButton = ({ recording, onPress }: RecordButtonProps) => {
 
   const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
 
+  const faceColor = {
+    backgroundColor: colors.middle,
+    backgroundImage: `linear-gradient(to bottom, ${colors.dark} 0%, ${colors.light} 100%)`,
+  };
+  // Borders can't be gradients, so this shows around the edge of the face on top of it.
+  // It is the face's gradient upside down, which gives the button a raised look.
+  const strokeColor = {
+    backgroundColor: colors.middle,
+    backgroundImage: `linear-gradient(to bottom, ${colors.light} 0%, ${colors.dark} 100%)`,
+  };
+  // Brightest in the middle, so the button looks lit from behind
+  const glowColor = {
+    backgroundColor: colors.glow,
+    backgroundImage: `radial-gradient(ellipse at center, ${colors.glowCenter} 0%, ${colors.glow} 45%, ${colors.glowEdge} 100%)`,
+  };
+
   return (
-    <View style={styles.stroke}>
-      <View style={[styles.face, recording && styles.recording]}>
-        {recording && <Animated.View style={[StyleSheet.absoluteFill, styles.glow, glowStyle]} />}
+    <View style={[styles.stroke, strokeColor]}>
+      <View style={[styles.face, recording && { backgroundColor: colors.recording }]}>
+        {recording && <Animated.View style={[StyleSheet.absoluteFill, glowColor, glowStyle]} />}
         <Button
           onPress={onPress}
-          buttonStyle={recording ? styles.clear : styles.idle}
+          buttonStyle={[styles.button, recording ? styles.clear : faceColor]}
           titleStyle={styles.title}
           title={recording ? "Stop Recording" : "Start Recording"}
         />
@@ -52,32 +70,17 @@ const RecordButton = ({ recording, onPress }: RecordButtonProps) => {
 };
 
 const styles = StyleSheet.create({
+  button: {
+    paddingVertical: BUTTON_PADDING,
+  },
   clear: {
     backgroundColor: "transparent",
-    paddingVertical: BUTTON_PADDING,
   },
   face: {
     borderRadius: 6 - STROKE,
     overflow: "hidden",
   },
-  // Brightest in the middle, so the button looks lit from behind
-  glow: {
-    backgroundColor: "#ff1a1a",
-    backgroundImage: "radial-gradient(ellipse at center, #ff4d40 0%, #ff1a1a 45%, #e60000 100%)",
-  },
-  idle: {
-    backgroundColor: "#800000",
-    backgroundImage: "linear-gradient(to bottom, #660000 0%, #8c0000 100%)",
-    paddingVertical: BUTTON_PADDING,
-  },
-  recording: {
-    backgroundColor: "#c40000",
-  },
-  // Borders can't be gradients, so this shows around the edge of the face on top of it.
-  // It is the face's gradient upside down, which gives the button a raised look.
   stroke: {
-    backgroundColor: "#800000",
-    backgroundImage: "linear-gradient(to bottom, #8c0000 0%, #660000 100%)",
     borderRadius: 6,
     padding: STROKE,
     width: "100%",

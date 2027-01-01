@@ -11,7 +11,9 @@ import { SafeAreaView, SafeAreaProvider, useSafeAreaInsets } from "react-native-
 import ShoppingList, { type ShoppingItem } from "@/components/ShoppingList";
 import ScreenHeader from "@/components/ScreenHeader";
 import RecordButton from "@/components/RecordButton";
+import { useColorScheme } from "@/hooks/useColorScheme";
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
+import { loadKeyword } from "@/lib/keywordStorage";
 import { parseItemNames } from "@/lib/parseItems";
 import { parseStoredItems, serializeItems, type StoredItem } from "@/lib/storedItems";
 
@@ -33,6 +35,7 @@ const footerSpace = (bottomInset: number) =>
 
 export default function Index() {
   const insets = useSafeAreaInsets();
+  const { colors } = useColorScheme();
   const [items, setItems] = useState<ShoppingItem[]>([]);
   // Always the latest list, so changes that happen close together build on each other
   const latestItems = useRef<ShoppingItem[]>([]);
@@ -65,7 +68,8 @@ export default function Index() {
   }, [showItems]);
 
   const createList = async (text: string) => {
-    const newItems = parseItemNames(text).map((name) => withId({ name, checked: false }));
+    const keyword = await loadKeyword(); // Can be changed in Settings
+    const newItems = parseItemNames(text, keyword).map((name) => withId({ name, checked: false }));
     await updateItems((current) => current.concat(newItems));
   }
 
@@ -95,15 +99,15 @@ export default function Index() {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.container} edges={["left", "right"]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={["left", "right"]}>
           <ScreenHeader />
 
           <View style={styles.listArea}>
-            <Image source={CartImage} resizeMode="contain" style={styles.cartImage} />
+            <Image source={CartImage} resizeMode="contain" tintColor={colors.cart} style={styles.cartImage} />
             <ShoppingList items={items} removeFromList={removeFromList} toggleChecked={toggleChecked}></ShoppingList>
           </View>
 
-          <View style={[styles.footer, { paddingBottom: footerSpace(insets.bottom) }]}>
+          <View style={[styles.footer, { backgroundColor: colors.bar, paddingBottom: footerSpace(insets.bottom) }]}>
             <RecordButton recording={recording} onPress={() => (recording ? stop() : start())} />
           </View>
       </SafeAreaView>
@@ -121,11 +125,9 @@ const styles = StyleSheet.create({
     width: "60%",
   },
   container: {
-    backgroundColor: "#3f6b2e",
     flex: 1,
   },
   footer: {
-    backgroundColor: "#28431b",
     paddingHorizontal: 30, // Keeps the button clear of the screen's rounded corners
     paddingTop: 20,
   },

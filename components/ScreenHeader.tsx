@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, Text } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { Header } from "@rn-vui/base";
-import { router } from "expo-router";
+import { type Href, router } from "expo-router";
+import { useColorScheme } from "@/hooks/useColorScheme";
 
-const GEAR = { color: "#9eb495", size: 26 };
-const ARROW = { color: "#e6f2dc", size: 22 };
+const GEAR_SIZE = 26;
+const ARROW_SIZE = 22;
 
 type HeaderIconProps = {
   icon: "gear" | "chevron-left";
@@ -12,40 +13,50 @@ type HeaderIconProps = {
   onPress: () => void;
 };
 
-const HeaderIcon = ({ icon, label, onPress }: HeaderIconProps) => (
-  <Pressable
-    aria-label={label}
-    hitSlop={12}
-    onPress={onPress}
-    role="button"
-    style={({ pressed }) => [styles.icon, pressed && styles.iconPressed]}
-  >
-    <FontAwesome name={icon} {...(icon === "gear" ? GEAR : ARROW)} />
-  </Pressable>
-);
+const HeaderIcon = ({ icon, label, onPress }: HeaderIconProps) => {
+  const { colors } = useColorScheme();
+  return (
+    <Pressable
+      aria-label={label}
+      hitSlop={12}
+      onPress={onPress}
+      role="button"
+      style={({ pressed }) => [styles.icon, pressed && styles.iconPressed]}
+    >
+      <FontAwesome name={icon} {...(icon === "gear" ? { color: colors.gear, size: GEAR_SIZE } : { color: colors.pale, size: ARROW_SIZE })} />
+    </Pressable>
+  );
+};
 
-/** Shows the gear that opens Settings or, with showBack, an arrow back to the list. */
-const ScreenHeader = ({ showBack = false }: { showBack?: boolean }) => (
-  <Header
-    barStyle="light-content"
-    leftComponent={
-      showBack ? (
-        <HeaderIcon icon="chevron-left" label="Back to list" onPress={() => router.dismissTo("/")} />
-      ) : undefined
-    }
-    centerComponent={<Text style={styles.headerText}>QwikShoppr</Text>}
-    rightComponent={
-      showBack ? undefined : (
-        <HeaderIcon icon="gear" label="Settings" onPress={() => router.navigate("/settings")} />
-      )
-    }
-    containerStyle={styles.header}
-  />
-);
+type ScreenHeaderProps = {
+  title?: string;
+  backTo?: Href;
+};
+
+/** Shows the gear that opens Settings or, with backTo, an arrow back to that page. */
+const ScreenHeader = ({ title = "QwikShoppr", backTo }: ScreenHeaderProps) => {
+  const { colors } = useColorScheme();
+  return (
+    <Header
+      barStyle="light-content"
+      leftComponent={
+        backTo ? (
+          <HeaderIcon icon="chevron-left" label="Back" onPress={() => router.dismissTo(backTo)} />
+        ) : undefined
+      }
+      centerComponent={<Text style={[styles.headerText, { textShadowColor: colors.titleShadow }]}>{title}</Text>}
+      rightComponent={
+        backTo ? undefined : (
+          <HeaderIcon icon="gear" label="Settings" onPress={() => router.navigate("/settings")} />
+        )
+      }
+      containerStyle={[styles.header, { backgroundColor: colors.bar }]}
+    />
+  );
+};
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: "#28431b",
     borderBottomWidth: 0,
     paddingBottom: 14,
     paddingTop: 14,
@@ -55,7 +66,6 @@ const styles = StyleSheet.create({
     fontFamily: "Verdana",
     fontSize: 22,
     fontWeight: "bold",
-    textShadowColor: "#1a3311",
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },

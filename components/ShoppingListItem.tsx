@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet } from "react-native";
 import { Button, ListItem } from "@rn-vui/base";
 import { FontAwesome } from '@expo/vector-icons';
+import { useColorScheme } from "@/hooks/useColorScheme";
 
 type ShoppingListItemProps = {
   item: string;
@@ -11,11 +12,12 @@ type ShoppingListItemProps = {
 };
 
 const ShoppingListItem = ({ item, checked, toggleChecked, removeFromList }: ShoppingListItemProps) => {
+  const { colors } = useColorScheme();
   return (
     <ListItem.Swipeable
       bottomDivider
       rightWidth={70}
-      containerStyle={checked && {backgroundColor: "#97a690"}}
+      containerStyle={checked && {backgroundColor: colors.checkedRow}}
       rightContent={() => (
         <Button
           onPress={() => removeFromList()}
@@ -29,13 +31,13 @@ const ShoppingListItem = ({ item, checked, toggleChecked, removeFromList }: Shop
     >
       <ListItem.CheckBox
         checked={checked}
-        containerStyle={checked && {backgroundColor: "#97a690"}}
+        containerStyle={checked && {backgroundColor: colors.checkedRow}}
         onPress={toggleChecked}
         iconType="material-community"
         checkedIcon="check-circle"
         size={36}
         uncheckedIcon="circle-outline"
-        checkedColor="green"
+        checkedColor={colors.checkmark}
       />
       <ListItem.Content>
         <ListItem.Title>{item}</ListItem.Title>
